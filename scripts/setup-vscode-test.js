@@ -73,46 +73,13 @@ function findVsixFile(rootDir = '.') {
     return vsix ? path.join(rootDir, vsix) : undefined;
 }
 
-function findGingafExecutable(gingafDir, platform = process.platform) {
-    const isWin = platform === 'win32';
-    const exeName = isWin ? 'gingaf.exe' : 'gingaf';
-
-    const candidates = [];
-    if (platform === 'win32') {
-        candidates.push(
-            path.join(gingafDir, 'build', 'windows', 'x64', 'runner', 'Release', 'gingaf.exe'),
-            path.join(gingafDir, 'build', 'windows', 'arm64', 'runner', 'Release', 'gingaf.exe')
-        );
-    } else if (platform === 'darwin') {
-        candidates.push(
-            path.join(gingafDir, 'build', 'macos', 'Build', 'Products', 'Release', 'gingaf.app', 'Contents', 'MacOS', 'gingaf')
-        );
-    } else {
-        candidates.push(
-            path.join(gingafDir, 'build', 'linux', 'x64', 'release', 'bundle', 'gingaf'),
-            path.join(gingafDir, 'build', 'linux', 'arm64', 'release', 'bundle', 'gingaf')
-        );
-    }
-
-    candidates.push(
-        path.join(gingafDir, 'build', exeName),
-        path.join(gingafDir, 'bin', exeName),
-        path.join(gingafDir, exeName)
-    );
-
-    return candidates.find(p => fs.existsSync(p));
-}
-
-function updateSettingsFile(targetPath, effectiveExe) {
+function updateSettingsFile(targetPath) {
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     let settings = {};
     if (fs.existsSync(targetPath)) {
         try {
             settings = JSON.parse(fs.readFileSync(targetPath, 'utf8'));
         } catch (_) {}
-    }
-    if (effectiveExe) {
-        settings['ginga.executablePath'] = effectiveExe;
     }
     settings['security.workspace.trust.enabled'] = false;
     settings['security.workspace.trust.startupPrompt'] = 'never';
@@ -165,20 +132,12 @@ function main() {
         process.exit(installRes.status || 1);
     }
 
-    const rawGingafDir = process.env.GINGA_CODE_GINGAF || '../gingaf';
-    const gingafDir = path.resolve(expandHome(rawGingafDir));
-    const foundExe = findGingafExecutable(gingafDir);
-
-    updateSettingsFile(path.join(userDir, 'settings.json'), foundExe);
+    updateSettingsFile(path.join(userDir, 'settings.json'));
 
     const storageDir = path.join(userDir, 'globalStorage', 'ginga-org-br.ginga-code');
     fs.rmSync(storageDir, { recursive: true, force: true });
     fs.rmSync(path.join(userDir, 'globalStorage', 'state.vscdb'), { force: true });
     fs.rmSync(path.join(userDir, 'globalStorage', 'state.vscdb.backup'), { force: true });
-
-    if (foundExe) {
-        console.log('Configured ginga.executablePath to: ' + foundExe);
-    }
 
     const rawTargetFolder = process.env.GINGA_CODE_STARTUP_FOLDER || (process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'examples');
     const resolvedTarget = path.resolve(expandHome(rawTargetFolder));
@@ -220,7 +179,6 @@ module.exports = {
     spawnCode,
     resolveCodeExecutable,
     findVsixFile,
-    findGingafExecutable,
     updateSettingsFile,
     main
 };

@@ -1915,19 +1915,17 @@ test('resolveOrDownloadExecutable prefers ginga.executablePath if configured and
     }
 });
 
-test('Makefile specifies GINGA_CODE_GINGAF parameter and examples startup folder and configures gingafexecutable', () => {
+test('Makefile configures run-vscode-with-extension-only with examples startup folder and isolated profile', () => {
     const makefilePath = path.join(__dirname, '..', 'Makefile');
     assert.ok(fs.existsSync(makefilePath));
     const content = fs.readFileSync(makefilePath, 'utf8');
 
-    assert.ok(content.includes('GINGA_CODE_GINGAF ?= ../gingaf'));
+    assert.ok(!content.includes('GINGA_CODE_GINGAF'));
     assert.ok(!content.includes('GINGA_CODE_STARTUP_FOLDER'));
     assert.ok(content.includes('examples/ folder'));
-    assert.ok(content.includes('build-gingaf:'));
+    assert.ok(!content.includes('build-gingaf'));
     assert.ok(!content.includes('install-vscode:'));
-    assert.ok(content.includes('BUILD_VSIX_DEP :='));
-    assert.ok(!content.includes('build-gingaf-support'));
-    assert.ok(content.includes('release'));
+    assert.ok(content.includes('npx --yes @vscode/vsce package'));
     assert.ok(content.includes('scripts/setup-vscode-test.js'));
     assert.ok(!content.includes('GINGAF_FOLDER :='));
     assert.ok(!content.includes('GINGAF_DIR :='));
@@ -1938,16 +1936,56 @@ test('Makefile specifies GINGA_CODE_GINGAF parameter and examples startup folder
     assert.ok(buildMdContent.includes('install-host-deps-windows.ps1'));
     assert.ok(buildMdContent.includes('install-host-deps-ubuntu.sh'));
     assert.ok(buildMdContent.includes('install-host-deps-macos.sh'));
+    assert.ok(!buildMdContent.includes('GINGA_CODE_GINGAF'));
 
     const setupScriptPath = path.join(__dirname, '..', 'scripts', 'setup-vscode-test.js');
     assert.ok(fs.existsSync(setupScriptPath));
     const setupContent = fs.readFileSync(setupScriptPath, 'utf8');
-    assert.ok(setupContent.includes("settings['ginga.executablePath'] = effectiveExe;"));
+    assert.ok(!setupContent.includes('GINGA_CODE_GINGAF'));
     assert.ok(setupContent.includes("settings['window.newWindowDimensions'] = 'maximized';"));
     assert.ok(setupContent.includes("path.join(userDir, 'globalStorage', 'state.vscdb')"));
     assert.ok(setupContent.includes('resolveCodeExecutable'));
-    assert.ok(setupContent.includes('supportsCliOption'));
+    assert.ok(setupContent.includes('spawnCode'));
     assert.ok(setupContent.includes('--new-window'));
+    assert.ok(!setupContent.includes('.vscode-server'));
+    assert.ok(!setupContent.includes("path.join(os.homedir(), '.vscode'"));
+    assert.ok(!setupContent.includes("'.config', 'Code'"));
+    assert.ok(!setupContent.includes("process.env.APPDATA"));
+    assert.ok(!setupContent.includes('ginga-org-br.ginga-code-0.2.0'));
+    assert.ok(!setupContent.includes('shell: isWin'));
+});
+
+test('setup-vscode-test helpers update isolated settings and resolve vsix', () => {
+    const setupScript = require('../scripts/setup-vscode-test.js');
+
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ginga-setup-test-'));
+    try {
+        const settingsPath = path.join(tmpDir, 'user', 'User', 'settings.json');
+        setupScript.updateSettingsFile(settingsPath);
+        const written = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+        assert.strictEqual(written['security.workspace.trust.enabled'], false);
+        assert.strictEqual(written['window.newWindowDimensions'], 'maximized');
+        assert.strictEqual(written['chat.disableAIFeatures'], true);
+        assert.strictEqual(written['chat.agent.enabled'], false);
+        assert.strictEqual(written['workbench.startupEditor'], 'none');
+        assert.strictEqual(written['workbench.welcomePage.walkthroughs.openOnInstall'], false);
+        assert.strictEqual(written['workbench.secondarySideBar.defaultVisibility'], 'hidden');
+        assert.strictEqual(written['github.gitAuthentication'], false);
+        assert.strictEqual(written['git.terminalAuthentication'], false);
+        assert.strictEqual('ginga.executablePath' in written, false);
+
+        const vsixDir = path.join(tmpDir, 'vsix-pkg');
+        fs.mkdirSync(vsixDir, { recursive: true });
+        fs.writeFileSync(path.join(vsixDir, 'package.json'), JSON.stringify({ name: 'ginga-code', version: '0.3.1' }));
+        fs.writeFileSync(path.join(vsixDir, 'ginga-code-0.2.0.vsix'), '');
+        fs.writeFileSync(path.join(vsixDir, 'ginga-code-0.3.1.vsix'), '');
+        assert.strictEqual(
+            setupScript.findVsixFile(vsixDir),
+            path.join(vsixDir, 'ginga-code-0.3.1.vsix')
+        );
+    } finally {
+        fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
 });
 
 test('scripts folder contains install-host-deps-windows.ps1, install-host-deps-ubuntu.sh, install-host-deps-macos.sh, and setup-vscode-test.js', () => {
