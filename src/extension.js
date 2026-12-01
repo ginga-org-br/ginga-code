@@ -819,9 +819,9 @@ async function openPlayer(context, targetUri) {
 
     try {
         const config = vscode.workspace.getConfiguration();
-        const configuredArgs = config.get('vscode.gingafArgs', []);
+        const configuredArgs = config.get('ginga.executableArgs', []);
         const extraArgs = parseArgs(configuredArgs);
-        const configuredCwd = config.get('vscode.gingafWorkingDirectory', 'appDirectory');
+        const configuredCwd = config.get('ginga.executableWorkingDirectory', 'appDirectory');
         let workingDir;
         if (configuredCwd === 'workspaceRoot') {
             const workspaceFolder = vscode.workspace && vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0] && vscode.workspace.workspaceFolders[0].uri ? vscode.workspace.workspaceFolders[0].uri.fsPath : undefined;
@@ -1034,7 +1034,7 @@ async function debugPlayer(context, targetUri) {
     }
 
     const config = vscode.workspace.getConfiguration();
-    const gingafArgs = config.get('vscode.gingafArgs', []);
+    const gingafArgs = config.get('ginga.executableArgs', []);
     const folder = (vscode.workspace && vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders.length > 0)
         ? vscode.workspace.workspaceFolders[0]
         : undefined;

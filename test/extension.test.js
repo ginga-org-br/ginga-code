@@ -550,8 +550,8 @@ test('parseArgs parses arrays, strings, and quoted tokens', () => {
     assert.deepStrictEqual(extension.parseArgs(undefined), []);
 });
 
-test('package.json contributes vscode.gingafArgs configuration schema', () => {
-    const config = packageJson.contributes.configuration.properties['vscode.gingafArgs'];
+test('package.json contributes ginga.executableArgs configuration schema', () => {
+    const config = packageJson.contributes.configuration.properties['ginga.executableArgs'];
     assert.ok(config);
     assert.ok(config.type.includes('array'));
     assert.ok(config.type.includes('string'));
@@ -586,9 +586,9 @@ test('extension activate registers ginga.restartPlayer command', () => {
     assert.strictEqual(typeof restartSub.cb, 'function');
 });
 
-test('openPlayer passes configured vscode.gingafArgs array to cp.spawn', async () => {
+test('openPlayer passes configured ginga.executableArgs array to cp.spawn', async () => {
     const config = extension.vscode.workspace.getConfiguration();
-    config.update('vscode.gingafArgs', ['--fullscreen', '--log-level', 'debug']);
+    config.update('ginga.executableArgs', ['--fullscreen', '--log-level', 'debug']);
 
     let capturedArgs = undefined;
     const origSpawn = cp.spawn;
@@ -619,15 +619,15 @@ test('openPlayer passes configured vscode.gingafArgs array to cp.spawn', async (
         assert.deepStrictEqual(capturedArgs, ['--fullscreen', '--log-level', 'debug', samplePath]);
         extension.stopPlayer();
     } finally {
-        config.update('vscode.gingafArgs', []);
+        config.update('ginga.executableArgs', []);
         cp.spawn = origSpawn;
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });
 
-test('openPlayer passes configured vscode.gingafArgs string to cp.spawn', async () => {
+test('openPlayer passes configured ginga.executableArgs string to cp.spawn', async () => {
     const config = extension.vscode.workspace.getConfiguration();
-    config.update('vscode.gingafArgs', '--width 1280 --height 720');
+    config.update('ginga.executableArgs', '--width 1280 --height 720');
 
     let capturedArgs = undefined;
     const origSpawn = cp.spawn;
@@ -658,15 +658,15 @@ test('openPlayer passes configured vscode.gingafArgs string to cp.spawn', async 
         assert.deepStrictEqual(capturedArgs, ['--width', '1280', '--height', '720', samplePath]);
         extension.stopPlayer();
     } finally {
-        config.update('vscode.gingafArgs', []);
+        config.update('ginga.executableArgs', []);
         cp.spawn = origSpawn;
         fs.rmSync(tmpDir, { recursive: true, force: true });
     }
 });
 
-test('openPlayer with empty vscode.gingafArgs passes only documentPath', async () => {
+test('openPlayer with empty ginga.executableArgs passes only documentPath', async () => {
     const config = extension.vscode.workspace.getConfiguration();
-    config.update('vscode.gingafArgs', []);
+    config.update('ginga.executableArgs', []);
 
     let capturedArgs = undefined;
     const origSpawn = cp.spawn;
@@ -1071,7 +1071,7 @@ test('debugPlayer saves dirty active document and starts VS Code debugging mode'
         };
 
         const config = extension.vscode.workspace.getConfiguration();
-        config.update('vscode.gingafArgs', ['--log-level', 'trace']);
+        config.update('ginga.executableArgs', ['--log-level', 'trace']);
 
         await extension.debugPlayer({});
 
@@ -1178,12 +1178,12 @@ test('openPlayer, debugPlayer, and restartPlayer accept targetUri from explorer 
     }
 });
 
-test('package.json contributes vscode.gingafWorkingDirectory configuration schema', () => {
+test('package.json contributes ginga.executableWorkingDirectory configuration schema', () => {
     const props = packageJson.contributes.configuration.properties;
-    assert.ok(props['vscode.gingafWorkingDirectory']);
-    assert.strictEqual(props['vscode.gingafWorkingDirectory'].type, 'string');
-    assert.deepStrictEqual(props['vscode.gingafWorkingDirectory'].enum, ['appDirectory', 'workspaceRoot']);
-    assert.strictEqual(props['vscode.gingafWorkingDirectory'].default, 'appDirectory');
+    assert.ok(props['ginga.executableWorkingDirectory']);
+    assert.strictEqual(props['ginga.executableWorkingDirectory'].type, 'string');
+    assert.deepStrictEqual(props['ginga.executableWorkingDirectory'].enum, ['appDirectory', 'workspaceRoot']);
+    assert.strictEqual(props['ginga.executableWorkingDirectory'].default, 'appDirectory');
 });
 
 test('openPlayer logs process exit code and duration on clean termination', async () => {
@@ -1272,7 +1272,7 @@ test('openPlayer logs termination signal and surfaces warning on non-zero exit c
     }
 });
 
-test('openPlayer respects vscode.gingafWorkingDirectory configuration options', async () => {
+test('openPlayer respects ginga.executableWorkingDirectory configuration options', async () => {
     const config = extension.vscode.workspace.getConfiguration();
     const origSpawn = cp.spawn;
     let capturedOptions = undefined;
@@ -1302,12 +1302,12 @@ test('openPlayer respects vscode.gingafWorkingDirectory configuration options', 
         fs.writeFileSync(samplePath, '<ncl></ncl>');
         const context = { globalStorageUri: { fsPath: tmpDir }, subscriptions: [] };
 
-        config.update('vscode.gingafWorkingDirectory', 'appDirectory');
+        config.update('ginga.executableWorkingDirectory', 'appDirectory');
         await extension.openPlayer(context, { fsPath: samplePath });
         assert.strictEqual(capturedOptions.cwd, docDir);
         extension.stopPlayer();
 
-        config.update('vscode.gingafWorkingDirectory', 'workspaceRoot');
+        config.update('ginga.executableWorkingDirectory', 'workspaceRoot');
         const mockWorkspaceFolder = path.join(tmpDir, 'mock-root');
         fs.mkdirSync(mockWorkspaceFolder, { recursive: true });
         extension.vscode.workspace.workspaceFolders = [{ uri: { fsPath: mockWorkspaceFolder } }];
@@ -1321,7 +1321,7 @@ test('openPlayer respects vscode.gingafWorkingDirectory configuration options', 
         assert.strictEqual(capturedOptions.cwd, docDir);
         extension.stopPlayer();
     } finally {
-        config.update('vscode.gingafWorkingDirectory', 'appDirectory');
+        config.update('ginga.executableWorkingDirectory', 'appDirectory');
         extension.vscode.workspace.workspaceFolders = undefined;
         cp.spawn = origSpawn;
         fs.rmSync(tmpDir, { recursive: true, force: true });

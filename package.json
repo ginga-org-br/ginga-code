@@ -249,7 +249,7 @@
                     "default": "",
                     "description": "Absolute path to the Ginga player (gingaf) executable."
                 },
-                "vscode.gingafArgs": {
+                "ginga.executableArgs": {
                     "type": [
                         "array",
                         "string"
@@ -260,7 +260,7 @@
                     "default": [],
                     "description": "Additional command-line arguments to pass to the Ginga player (gingaf) executable."
                 },
-                "vscode.gingafWorkingDirectory": {
+                "ginga.executableWorkingDirectory": {
                     "type": "string",
                     "enum": [
                         "appDirectory",

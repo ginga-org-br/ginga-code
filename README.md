@@ -17,5 +17,5 @@ The extension is available to users at the [Visual Studio Marketplace](https://m
 The extension automatically downloads and manages the latest compatible `gingaf` player executable on first run. You can also specify a custom or local build manually:
 
 - `ginga.executablePath`: Absolute path to a custom Ginga player (`gingaf`) executable. If not specified, the extension automatically downloads and uses the latest release.
-- `vscode.gingafArgs`: Additional command-line arguments (array of strings or string) to pass to `gingaf`.
-- `vscode.gingafWorkingDirectory`: Working directory used when launching the player process (`appDirectory` or `workspaceRoot`).
+- `ginga.executableArgs`: Additional command-line arguments (array of strings or string) to pass to `gingaf`.
+- `ginga.executableWorkingDirectory`: Working directory used when launching the player process (`appDirectory` or `workspaceRoot`).
